@@ -4087,7 +4087,8 @@ function isVisualOrderCountdownActive(order,code=""){
   const expires=order?.expires_at?new Date(order.expires_at).getTime():NaN;
   return Number.isFinite(expires)&&Date.now()<expires;
   }
-function renderVisualOrder(order,delivery={},message=""){
+
+function renderVisualOrder(order, delivery={}, message=""){
   const phone=delivery.phone_number||
     order.phone_number||order.provider_phone||"";
 
@@ -4096,250 +4097,154 @@ function renderVisualOrder(order,delivery={},message=""){
   const received=Boolean(code)||status==="completed";
   const active=isVisualOrderCountdownActive(order,code);
 
-  const orderExpiry=order.expires_at
+  const expires=order.expires_at
     ?new Date(order.expires_at).getTime()
     :NaN;
 
   const refundAvailable=
     order.refund_available===true&&
-    Number.isFinite(orderExpiry)&&
-    Date.now()>=orderExpiry&&
+    Number.isFinite(expires)&&
+    Date.now()>=expires&&
     !received&&
     status!=="failed"&&
     status!=="refunded";
 
-  const expires=order.expires_at
-    ?new Date(order.expires_at).getTime()
-    :null;
-
   const countryValue=String(order.country||"");
-
   const countryRow=numberCountries.find(x=>
     visualOptionValue(x,"country").toLowerCase()===countryValue.toLowerCase()||
     label(x).toLowerCase()===countryValue.toLowerCase()
   );
-
   const countryName=label(countryRow)||countryValue||"Unknown";
 
   const serviceValue=String(order.service||"");
-
   const serviceRow=numberServices.find(x=>
     visualOptionValue(x,"service").toLowerCase()===serviceValue.toLowerCase()||
     label(x).toLowerCase()===serviceValue.toLowerCase()
   );
-
   const serviceName=label(serviceRow)||serviceValue||"Service";
-
-  const countryCode=String(
-    countryRow?.iso2||
-    countryRow?.iso_code||
-    countryRow?.country_code||
-    countryRow?.iso||
-    (/^[a-z]{2}$/i.test(countryValue)?countryValue:"")
-  ).toLowerCase();
-
-  const flagEmoji=visualCountryFlag(
-    countryRow||{name:countryName}
-  );
-
-  const flagHTML=/^[a-z]{2}$/.test(countryCode)
-    ?`<img class="visual-country-flag"
-        src="https://flagcdn.com/w160/${esc(countryCode)}.png"
-        alt="${esc(countryName)} flag"
-        onerror="this.style.display='none'">`
-    :`<span style="font-size:38px">${flagEmoji}</span>`;
-
-  const logoNames={
-    whatsapp:"whatsapp",
-    facebook:"facebook",
-    telegram:"telegram",
-    instagram:"instagram",
-    tiktok:"tiktok",
-    signal:"signal",
-    google:"google",
-    twitter:"x",
-    youtube:"youtube",
-    discord:"discord",
-    microsoft:"microsoft",
-    apple:"apple",
-    snapchat:"snapchat",
-    reddit:"reddit",
-    linkedin:"linkedin",
-    viber:"viber",
-    wechat:"wechat",
-    line:"line",
-    amazon:"amazon",
-    yahoo:"yahoo"
-  };
-
-  const serviceKey=serviceName.toLowerCase();
-
-  const logoKey=Object.keys(logoNames).find(k=>
-    serviceKey.includes(k)||
-    serviceValue.toLowerCase()===k
-  );
-
-  const logoHTML=logoKey
-    ?`<img class="visual-service-logo"
-        src="https://cdn.simpleicons.org/${logoNames[logoKey]}"
-        alt="${esc(serviceName)} logo"
-        onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
-      <span class="visual-service-fallback">${visualServiceIcon(serviceRow||serviceName)}</span>`
-    :`<span class="visual-service-fallback" style="display:inline-flex">
-        ${visualServiceIcon(serviceRow||serviceName)}
-      </span>`;
 
   const amount=money(
     Number(order.amount_minor||0)/100,
     order.currency||"USD"
   );
 
-  const reference=order.reference||
-    order.order_reference||
-    order.id||"";
+  const expiryText=Number.isFinite(expires)
+    ?new Date(expires).toLocaleString()
+    :"Not available";
+
+  const earlierMessage=String(
+    delivery.content||delivery.message||""
+  ).trim();
 
   $("numberOrder").innerHTML=`
-    <div class="visual-order-card">
+    <div class="visual-order-card"
+      style="background:#0c1a35;color:#fff;border:1px solid #263b65;border-radius:24px;padding:18px">
 
-      <div class="visual-wait-panel ${received?"success":""}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span style="background:${received?"#087f5b":"#263b65"};color:#fff;padding:7px 13px;border-radius:22px;font-size:13px">
+          ${received?"✓ Received":active?"Waiting for SMS":"Order ended"}
+        </span>
 
-        <div class="visual-loader-circle">
-          <div class="visual-loader-ring"></div>
-        </div>
-
-        <div class="visual-time"
-          id="visualNumberCountdown">
-          ${active&&!received?"--:--":received?"✓":"00:00"}
-        </div>
-
-        <div class="visual-time-label">
-          ${received?"VERIFICATION CODE RECEIVED":"TIME LEFT ON YOUR NUMBER"}
-        </div>
-
-        <div class="visual-wait-badge">
-          ${received
-            ?"Verification Code Received"
-            :active
-              ?"Waiting for Verification Code"
-              :esc(orderStatusLabel(status))}
-        </div>
-
-        <div class="visual-wait-description">
-          ${received
-            ?"Your verification code has arrived. Copy it below and continue."
-            :active
-              ?"We have not received your code yet. It usually arrives while your number is active. There is nothing for you to do."
-              :"This order is no longer active. Status: "+esc(orderStatusLabel(status))}
-        </div>
-
+        <button id="closeVisualOrder"
+          style="background:#1b2c4d;color:#fff;border:0;border-radius:12px;padding:10px 14px">
+          ✕
+        </button>
       </div>
 
-      <div class="visual-order-details">
-
-        <div class="visual-detail-row">
-          <span class="visual-detail-label">Country</span>
-          <span class="visual-detail-value">
-            ${flagHTML}
-            ${esc(countryName)}
-          </span>
+      <div style="text-align:center;padding:20px 4px 18px">
+        <div style="font-size:17px;color:#cbd8f4">
+          ${esc(serviceName)} · ${esc(countryName)}
         </div>
 
-        <div class="visual-detail-row">
-          <span class="visual-detail-label">Service</span>
-          <span class="visual-detail-value">
-            ${logoHTML}
-            ${esc(serviceName)} · ${esc(countryName)}
-          </span>
+        <div style="font-size:27px;font-weight:800;margin:16px 0;word-break:break-word">
+          ${esc(phone||"Waiting for number")}
         </div>
 
-        <div class="visual-detail-row">
-          <span class="visual-detail-label">Your number</span>
-          <span class="visual-detail-value visual-phone-value">
-            ${esc(phone||"Waiting for number")}
-            ${phone?`
-              <button class="visual-copy-icon"
-                id="copyVisualPhone"
-                aria-label="Copy phone number">▢</button>
-            `:""}
-          </span>
+        ${phone?`
+          <button id="copyVisualPhone"
+            style="background:transparent;color:#55e6ff;border:1px solid #45618d;border-radius:20px;padding:8px 18px">
+            ▢ Copy number
+          </button>
+        `:""}
+      </div>
+
+      <div style="background:#13264b;border:1px solid #304b7d;border-radius:20px;padding:20px;text-align:center;margin-bottom:16px">
+        <div style="font-size:12px;letter-spacing:1px;color:#b8c9e9">
+          SMS CODE
         </div>
 
-        <div class="visual-detail-row">
-          <span class="visual-detail-label">Amount paid</span>
-          <span class="visual-detail-value">${esc(amount)}</span>
-        </div>
-
-        <div class="visual-detail-row">
-          <span class="visual-detail-label">Order reference</span>
-          <span class="visual-detail-value visual-order-reference">
-            ${esc(reference)}
-          </span>
+        <div id="visualNumberCountdown"
+          style="font-size:30px;font-weight:800;margin:14px 0;color:#fff">
+          ${received?"✓":active?"--:--":"00:00"}
         </div>
 
         ${received?`
-          <div class="visual-code-box">
-            <div class="visual-detail-label">
-              SMS VERIFICATION CODE
-            </div>
-
-            <div class="visual-code-value">
-              ${esc(code||"Code received")}
-            </div>
-
-            ${code?`
-              <button class="visual-copy-btn"
-                id="copyVisualCode">
-                Copy Code
-              </button>
-            `:""}
+          <div style="font-size:28px;font-weight:900;letter-spacing:4px;word-break:break-word">
+            ${esc(code||"Code received")}
           </div>
-        `:""}
 
-        <div class="visual-copy-message"
-          id="visualCopyMessage"></div>
-
+          ${code?`
+            <button id="copyVisualCode"
+              style="background:transparent;color:#55e6ff;border:1px solid #45618d;border-radius:20px;padding:10px 20px;margin-top:14px">
+              ▢ Copy code
+            </button>
+          `:""}
+        `:`
+          <div style="color:#cbd8f4;font-size:14px">
+            ${active
+              ?"Waiting for your SMS. This screen checks automatically."
+              :"This number is no longer active."}
+          </div>
+        `}
       </div>
 
-      <div class="visual-bottom-message">
-        You can close this screen — your number countdown continues.
-        Your verification code, refund and order history will update
-        automatically.
-      </div>
-
-      <button class="visual-close-button"
-        id="closeVisualOrder">
-        Close — keep it running
-      </button>
-
-      <button class="visual-orders-button"
-        id="seeVisualOrders">
-        See my orders
-      </button>
-
-      ${active&&!received?`
-        <button class="visual-copy-btn"
-          id="checkNumber"
-          style="width:100%;margin-top:14px">
-          Check Verification Code
-        </button>
+      ${earlierMessage?`
+        <div style="background:#13264b;border:1px solid #304b7d;border-radius:16px;padding:14px;margin-bottom:16px">
+          <div style="font-weight:700;margin-bottom:10px">Earlier messages</div>
+          <div style="font-size:14px;line-height:1.6;word-break:break-word">
+            ${esc(earlierMessage)}
+          </div>
+        </div>
       `:""}
 
+      <div style="background:#13264b;border-radius:16px;padding:16px">
+        <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:14px">
+          <span style="color:#cbd8f4">Paid</span>
+          <strong>${esc(amount)}</strong>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:12px">
+          <span style="color:#cbd8f4">Expires</span>
+          <strong style="text-align:right">${esc(expiryText)}</strong>
+        </div>
+      </div>
+
+      <div id="visualCopyMessage"
+        style="color:#55e6ff;text-align:center;margin:12px 0"></div>
+
       ${refundAvailable?`
-        <button class="visual-copy-btn"
-          id="refundVisualOrder"
-          style="width:100%;margin-top:14px">
+        <button id="refundVisualOrder"
+          style="width:100%;background:#087f5b;color:#fff;border:0;border-radius:16px;padding:15px;margin-top:16px;font-weight:700">
           Refund to USD Wallet
         </button>
       `:""}
 
+      <button id="seeVisualOrders"
+        style="width:100%;background:transparent;color:#fff;border:1px solid #45618d;border-radius:16px;padding:14px;margin-top:16px">
+        See my orders
+      </button>
+
+      <div style="text-align:center;color:#b8c9e9;font-size:12px;margin-top:16px">
+        Your code and order status update automatically.
+      </div>
     </div>
   `;
 
-  if(phone){
+  if(phone&&$("copyVisualPhone")){
     $("copyVisualPhone").onclick=()=>copyVisualText(phone);
   }
 
-  if(code){
+  if(code&&$("copyVisualCode")){
     $("copyVisualCode").onclick=()=>copyVisualText(code);
   }
 
@@ -4352,9 +4257,8 @@ function renderVisualOrder(order,delivery={},message=""){
     showOrders();
   };
 
-  if(active&&!received&&expires){
+  if(active&&!received&&Number.isFinite(expires)){
     clearInterval(window.visualNumberCountdownTimer);
-
     updateVisualCountdown(expires);
 
     window.visualNumberCountdownTimer=setInterval(()=>{
@@ -4362,14 +4266,13 @@ function renderVisualOrder(order,delivery={},message=""){
     },1000);
   }
 
-  if(active&&!received){
-    $("checkNumber").onclick=()=>checkNumber(order.id);
-  }
-
   if(refundAvailable){
-    $("refundVisualOrder").onclick=()=>refundVisualNumberOrder(order.id);
+    $("refundVisualOrder").onclick=()=>{
+      refundVisualNumberOrder(order.id);
+    };
   }
 }
+
 
 function updateVisualCountdown(expires){
   const box=$("visualNumberCountdown");
