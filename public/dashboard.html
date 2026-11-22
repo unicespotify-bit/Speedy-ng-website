@@ -4101,12 +4101,11 @@ function renderVisualOrder(order, delivery={}, message=""){
     :NaN;
 
   const refundAvailable=
-    order.refund_available===true&&
-    Number.isFinite(expires)&&
-    Date.now()>=expires&&
-    !received&&
-    status!=="failed"&&
-    status!=="refunded";
+  Number.isFinite(expires)&&
+  Date.now()>=expires&&
+  !received&&
+  status!=="failed"&&
+  status!=="refunded";
 
   const countryValue=String(order.country||"");
   const countryRow=numberCountries.find(x=>
@@ -4221,12 +4220,12 @@ function renderVisualOrder(order, delivery={}, message=""){
       <div id="visualCopyMessage"
         style="color:#55e6ff;text-align:center;margin:12px 0"></div>
 
-      ${refundAvailable?`
-        <button id="refundVisualOrder"
-          style="width:100%;background:#087f5b;color:#fff;border:0;border-radius:16px;padding:15px;margin-top:16px;font-weight:700">
-          Refund to USD Wallet
-        </button>
-      `:""}
+      ${(!received&&Number.isFinite(expires)&&status!=="failed"&&status!=="refunded")?`
+  <button id="refundVisualOrder"
+    style="display:${refundAvailable?"block":"none"};width:100%;background:#087f5b;color:#fff;border:0;border-radius:16px;padding:15px;margin-top:16px;font-weight:700">
+    Refund to USD Wallet
+  </button>
+`:""}
 
       <button id="seeVisualOrders"
         style="width:100%;background:transparent;color:#fff;border:1px solid #45618d;border-radius:16px;padding:14px;margin-top:16px">
@@ -4265,13 +4264,14 @@ function renderVisualOrder(order, delivery={}, message=""){
     },1000);
   }
 
-  if(refundAvailable){
-    $("refundVisualOrder").onclick=()=>{
-      refundVisualNumberOrder(order.id);
-    };
-  }
-}
+  const refundButton=$("refundVisualOrder");
 
+if(refundButton){
+  refundButton.onclick=()=>{
+    refundVisualNumberOrder(order.id);
+  };
+}
+}
 
 function updateVisualCountdown(expires){
   const box=$("visualNumberCountdown");
@@ -4295,17 +4295,35 @@ function updateVisualCountdown(expires){
     clearInterval(window.visualNumberCountdownTimer);
 
     const order=window.visualCurrentOrder||{};
+    const status=String(order.status||"processing").toLowerCase();
+    const hasCode=Boolean(
+      order.sms_code||
+      order.delivery?.sms_code
+    );
+
+    const refundButton=$("refundVisualOrder");
+
+    if(
+      refundButton&&
+      order.id&&
+      !hasCode&&
+      status!=="completed"&&
+      status!=="failed"&&
+      status!=="refunded"
+    ){
+      refundButton.style.display="block";
+    }
 
     if(
       order.id&&
-      !order.sms_code&&
+      !hasCode&&
       !window.visualExpiryCheckOrderId
     ){
       window.visualExpiryCheckOrderId=order.id;
       checkNumber(order.id,true);
     }
   }
-    }
+      }
 
 async function buyNumber(){
   if(!selectedQuote)return;
@@ -4419,12 +4437,28 @@ if(!uncertainPurchase){
 async function refundVisualNumberOrder(id){
   const order=window.visualCurrentOrder||{};
 
-  if(
-    !id||
-    order.id!==id||
-    order.refund_available!==true||
-    window.visualRefundBusy
-  )return;
+  const expires=order.expires_at
+  ?new Date(order.expires_at).getTime()
+  :NaN;
+
+const status=String(order.status||"processing").toLowerCase();
+
+const hasCode=Boolean(
+  order.sms_code||
+  order.delivery?.sms_code
+);
+
+if(
+  !id||
+  order.id!==id||
+  !Number.isFinite(expires)||
+  Date.now()<expires||
+  hasCode||
+  status==="completed"||
+  status==="failed"||
+  status==="refunded"||
+  window.visualRefundBusy
+)return;
 
   const isPrimeOrder=
     order.visual_route==="prime";
