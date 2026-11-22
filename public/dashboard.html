@@ -2570,8 +2570,14 @@ async function loadCustomerOrders(){
     const result=await api("/api/customer/orders");
 
     customerOrders=Array.isArray(result.orders)
-      ?result.orders
-      :[];
+  ?result.orders.filter(order=>{
+    if(order.category!=="visual_numbers")return true;
+
+    const code=order.delivery?.sms_code||order.sms_code||"";
+    return String(order.status||"").toLowerCase()==="completed"&&
+      Boolean(code);
+  })
+  :[];
 
     renderCustomerOrders();
 
@@ -2678,7 +2684,7 @@ if(order.category==="visual_numbers"){
       if(!window.visualNumberCheckBusy){
         checkNumber(order.id,true);
       }
-    },45000);
+    },5000);
   }
 
   $("backActivities").onclick=()=>{
@@ -3958,8 +3964,7 @@ $("numberBuy").disabled = !available;
     });
 
     $("numberQuote").textContent =
-      "Nexar price request failed: " +
-      (e?.message || "Unknown provider error");
+  "We couldn't check availability right now. Please try again.";
   }
 }
 async function loadQuote(){
@@ -4375,7 +4380,7 @@ pendingVisualPurchase=null;
         if(!window.visualNumberCheckBusy){
           checkNumber(orderId,true);
         }
-      },45000);
+      },5000);
     }
 
     await refreshAll();
@@ -4395,7 +4400,7 @@ if(!uncertainPurchase){
 }
 
     $("numberOrder").innerHTML=
-      `<div class="result danger">${esc(e.message)}</div>`;
+      `<div class="result danger">We couldn't complete your number request. Your order is being checked. Please check your order status before trying again.</div>`;
 
   }finally{
     if(purchaseNeedsReview){
