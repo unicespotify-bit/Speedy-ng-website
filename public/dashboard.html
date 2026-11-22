@@ -2569,15 +2569,9 @@ async function loadCustomerOrders(){
   try{
     const result=await api("/api/customer/orders");
 
-    customerOrders=Array.isArray(result.orders)
-  ?result.orders.filter(order=>{
-    if(order.category!=="visual_numbers")return true;
-
-    const code=order.delivery?.sms_code||order.sms_code||"";
-    return String(order.status||"").toLowerCase()==="completed"&&
-      Boolean(code);
-  })
-  :[];
+        customerOrders=Array.isArray(result.orders)
+      ?result.orders
+      :[];
 
     renderCustomerOrders();
 
