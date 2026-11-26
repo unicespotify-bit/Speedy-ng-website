@@ -3942,7 +3942,8 @@ selectedQuote = {
   country,
   service,
   stock: stockKnown ? stock : null,
-  provider: "prime"
+  provider: "prime",
+  driver: numberDriver
 };
 
 $("numberBuy").disabled = !available;
@@ -4334,8 +4335,8 @@ async function buyNumber(){
   b.disabled=true;
   b.textContent="Requesting number…";
 
-  const purchaseIdentity=
-  `${quoteAtStart.provider||"alternate"}:${quoteAtStart.country}:${quoteAtStart.service}`;
+  const purchaseIdentity =
+  `${quoteAtStart.provider || "alternate"}:${quoteAtStart.driver || "prime"}:${quoteAtStart.country}:${quoteAtStart.service}`;
 
 const idempotencyKey=
   pendingVisualPurchase?.identity===purchaseIdentity
@@ -4362,10 +4363,12 @@ const d=await api(
   purchaseEndpoint,
   "POST",
   {
-    country:quoteAtStart.country,
-    service:quoteAtStart.service,
-    idempotency_key:idempotencyKey
-  },
+    {
+  country:quoteAtStart.country,
+  service:quoteAtStart.service,
+  driver:quoteAtStart.driver || "prime",
+  idempotency_key:idempotencyKey
+},
   {"Idempotency-Key":idempotencyKey}
 );
 
