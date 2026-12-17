@@ -3,10 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071126">
-<title>Speedy.ng | Customer Portal</title>
+<meta name="theme-color" content="#081a32">
+<meta name="description" content="Buy virtual numbers for SMS verification and access Speedy.ng social services, including Social Boosting and Social Logs. Fast, convenient digital services in one platform.">
+<meta name="keywords" content="SMS verification, virtual numbers, buy numbers, WhatsApp numbers, Telegram numbers, TikTok numbers, Facebook numbers, Social Boosting, Social Logs, Speedy.ng">
+<meta property="og:title" content="Speedy.ng | SMS Verification, Virtual Numbers & Social Services">
+<meta property="og:description" content="Buy virtual numbers for SMS verification and access Social Boosting and Social Logs on Speedy.ng.">
+<meta property="og:type" content="website">
+<title>Speedy.ng | SMS Verification, Virtual Numbers & Social Services</title>
 <style>
-:root{--bg:#071126;--panel:#0c1a35;--blue:#3985ff;--cyan:#55e6ff;--text:#f4f7ff;--muted:#9aaaca}
+:root{--bg:#081a32;--panel:#102b50;--blue:#2f80ed;--cyan:#ffd43b;--text:#f7faff;--muted:#b4c7e2}
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
 .background{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
@@ -77,6 +82,39 @@ a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
 footer{text-align:center;padding:20px;color:#6f80a1;font-size:11px}
 .hidden{display:none!important}
 @media(max-width:800px){main{grid-template-columns:1fr;gap:35px;max-width:480px;padding-top:15px}.intro{text-align:center}.intro p{margin:auto}.features{justify-content:center}h1{font-size:43px}header{padding:20px}.badge{font-size:10px}.card{padding:27px 22px}}
+/* Yellow-and-blue digital service animation; authentication and API logic remain intact. */
+.service-stage{height:218px;max-width:440px;margin:25px 0 12px;position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.service-stage:before{content:"";position:absolute;width:190px;height:150px;border-radius:50%;background:#ffd43b22;filter:blur(35px);z-index:-1}
+.signal-orbit{position:absolute;border:1px solid #ffd43b40;border-radius:50%;animation:orbitPulse 4s ease-in-out infinite}
+.orbit-one{width:220px;height:150px;transform:rotate(-18deg)}.orbit-two{width:300px;height:190px;transform:rotate(18deg);border-color:#4c9aff35;animation-delay:-2s}
+@keyframes orbitPulse{50%{opacity:.35;transform:scale(1.07) rotate(8deg)}}
+.service-phone{width:205px;padding:14px 15px;border:1px solid #ffd43b70;border-radius:18px;background:linear-gradient(145deg,#15365d,#0b1b34);box-shadow:0 15px 45px #0007,0 0 25px #ffd43b20;animation:phoneFloat 4s ease-in-out infinite;z-index:2}
+@keyframes phoneFloat{50%{transform:translateY(-7px)}}
+.phone-top{display:flex;justify-content:space-between;color:#bcd0ec;font-size:8px;letter-spacing:.8px}.signal-bars{color:#ffd43b;font-size:14px}
+.phone-label{margin-top:14px;color:#a9bfdd;font-size:9px;letter-spacing:1.4px}.phone-number{font-size:19px;font-weight:800;letter-spacing:1px;margin:5px 0 9px;color:#fff}
+.phone-status{font-size:10px;color:#c4d8f2}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#51e0a0;box-shadow:0 0 9px #51e0a0;margin-right:5px}
+.otp-code{display:flex;gap:5px;margin-top:10px}.otp-code span{flex:1;text-align:center;padding:7px 0;border-radius:5px;background:#ffd43b;color:#10213b;font-weight:800;font-size:13px;animation:codeBlink 2.8s ease-in-out infinite}
+.otp-code span:nth-child(2){animation-delay:.15s}.otp-code span:nth-child(3){animation-delay:.3s}.otp-code span:nth-child(4){animation-delay:.45s}.otp-code span:nth-child(5){animation-delay:.6s}.otp-code span:nth-child(6){animation-delay:.75s}
+@keyframes codeBlink{50%{box-shadow:0 0 12px #ffd43b88;transform:translateY(-2px)}}
+.phone-foot{display:flex;justify-content:space-between;margin-top:10px;color:#a9bfdd;font-size:9px}.phone-foot b{color:#51e0a0}
+.float-service{position:absolute;display:flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #ffffff25;border-radius:12px;background:#102b50ed;box-shadow:0 8px 24px #0005;color:#f6f9ff;font-size:10px;animation:floatTag 4.5s ease-in-out infinite;z-index:3}
+.float-service b{font-size:8px;color:#51e0a0}.service-symbol{width:20px;height:20px;border-radius:7px;display:grid;place-items:center;background:#ffd43b;color:#10213b;font-weight:900;font-size:13px}
+.float-wa{left:0;top:25px}.float-tg{right:0;top:42px;animation-delay:-1.4s}.float-social{right:15px;bottom:14px;animation-delay:-2.5s}
+@keyframes floatTag{50%{transform:translateY(-9px)}}
+.service-chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 13px;max-width:470px}
+.service-chips span{font-size:10px;color:#ffdf68;border:1px solid #ffd43b55;background:#ffd43b12;border-radius:20px;padding:6px 9px}
+.seo-copy{max-width:465px;color:#aebfda;font-size:11px;line-height:1.7;margin-top:8px}
+.eyebrow{border-color:#ffd43b55;background:#ffd43b12;color:#ffdc55}.dot{background:#ffd43b;box-shadow:0 0 12px #ffd43b}
+.gradient{background-image:linear-gradient(90deg,#ffd43b,#fff0a6,#69b4ff);background-size:200% auto}
+.glow.one{background:#ffd43b}.glow.two{background:#1976e8}.glow.three{background:#2e9cff}
+.logo-icon{background:linear-gradient(135deg,#ffd43b,#2f80ed)}
+.tab.active{background:linear-gradient(100deg,#246bce,#398eff)}
+.submit{background:linear-gradient(100deg,#ffd43b,#ffb703);color:#10213b;box-shadow:0 8px 25px #ffd43b30}
+.submit:hover{box-shadow:0 8px 35px #ffd43b55}
+input:focus{border-color:#ffd43b;box-shadow:0 0 0 3px #ffd43b20}
+a{color:#ffda55}.telegram-top{border-color:#ffd43b;background:linear-gradient(110deg,#173e6d,#10294c)}.telegram-top svg{fill:#ffd43b}
+@media(max-width:800px){.service-stage{margin:20px auto 10px;max-width:390px}.service-chips{justify-content:center}.seo-copy{text-align:center}}
+@media(max-width:380px){.float-wa{left:-4px}.float-tg{right:-4px}.float-service{font-size:9px;padding:7px 8px}.service-phone{width:190px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -100,7 +138,16 @@ footer{text-align:center;padding:20px;color:#6f80a1;font-size:11px}
 <div class="eyebrow"><span class="dot"></span>SIMPLE. SMART. SPEEDY.</div>
 <h1>Everything you need.<br><span class="gradient">One platform.</span></h1>
 <p>Welcome to Speedy.ng. Your destination for virtual numbers, social services, and more — all in one convenient place.</p>
-<div class="features"><div class="feature">✦ Visual Numbers</div><div class="feature">✦ Social Logs</div><div class="feature">✦ Social Boosting</div><div class="feature">✦ Secure Accounts</div></div>
+<div class="features"><div class="feature">✦ Buy Numbers</div><div class="feature">✦ SMS Verification</div><div class="feature">✦ Social Boosting</div><div class="feature">✦ Social Logs</div></div>
+<div class="service-stage" aria-label="Speedy.ng digital services animation">
+<div class="signal-orbit orbit-one" aria-hidden="true"></div><div class="signal-orbit orbit-two" aria-hidden="true"></div>
+<div class="service-phone"><div class="phone-top"><span>● SPEEDY NETWORK</span><span class="signal-bars">▂▄▆</span></div><div class="phone-label">VIRTUAL NUMBER</div><div class="phone-number">+1 ••• ••• 4821</div><div class="phone-status"><span class="live-dot"></span> Receiving code</div><div class="otp-code"><span>4</span><span>8</span><span>2</span><span>1</span><span>6</span><span>9</span></div><div class="phone-foot">SMS verification <b>✓</b></div></div>
+<div class="float-service float-wa"><span class="service-symbol">◉</span><span>WhatsApp</span><b>●</b></div>
+<div class="float-service float-tg"><span class="service-symbol">➤</span><span>Telegram</span><b>●</b></div>
+<div class="float-service float-social"><span class="service-symbol">↗</span><span>Social services</span><b>●</b></div>
+</div>
+<div class="service-chips" aria-label="Services available on Speedy.ng"><span>WhatsApp</span><span>Telegram</span><span>Facebook</span><span>TikTok</span><span>SMS Codes</span><span>Social Boosting</span><span>Social Logs</span></div>
+<p class="seo-copy">Speedy.ng provides virtual numbers for SMS verification on supported services, plus Social Boosting and Social Logs. Choose a service, check available numbers, and manage your orders from one customer account.</p>
 </section>
 <section class="card">
 <h2 id="formTitle">Welcome back</h2><p class="subtitle" id="formSubtitle">Sign in to continue to your Speedy.ng account.</p>
