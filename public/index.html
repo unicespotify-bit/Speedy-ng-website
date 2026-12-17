@@ -117,6 +117,10 @@ a{color:#ffda55}.telegram-top{border-color:#ffd43b;background:linear-gradient(11
 @media(max-width:380px){.float-wa{left:-4px}.float-tg{right:-4px}.float-service{font-size:9px;padding:7px 8px}.service-phone{width:190px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Speedy">
+  <link rel="apple-touch-icon" href="/icons/speedy-app-icon.svg">
 </head>
 <body>
 <div class="background" aria-hidden="true"><div class="glow one"></div><div class="glow two"></div><div class="glow three"></div></div>
@@ -480,5 +484,6 @@ $("authForm").addEventListener("submit", async e => {
   setMode("login");
 })();
 </script>
+  <script src="/pwa-install.js" defer></script>
 </body>
 </html>
