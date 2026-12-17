@@ -8,17 +8,17 @@
 
 <style>
 :root {
-  --bg:#06132c;
-  --panel:#0d2143;
-  --panel2:#112c55;
-  --line:#244875;
-  --blue:#287cff;
-  --cyan:#55dcff;
-  --text:#f5f9ff;
-  --muted:#a6bbd9;
+  --bg:#100b16;
+  --panel:#1b1422;
+  --panel2:#261b2d;
+  --line:#49364d;
+  --blue:#b64f87;
+  --cyan:#e4a5c2;
+  --text:#fff7fc;
+  --muted:#bca9bd;
   --green:#42dfa0;
   --red:#ff718b;
-  --shadow:0 15px 40px #0005;
+  --shadow:0 15px 40px #0007;
 }
 
 *{box-sizing:border-box}
@@ -29,8 +29,8 @@ body{
   margin:0;
   color:var(--text);
   background:
-    radial-gradient(ellipse at 90% 0%,#16477d 0,transparent 35%),
-    radial-gradient(ellipse at 0% 50%,#102d58 0,transparent 35%),
+    radial-gradient(ellipse at 90% 0%,#39243b 0,transparent 36%),
+    radial-gradient(ellipse at 0% 50%,#24172c 0,transparent 38%),
     var(--bg);
   font-family:Inter,Arial,sans-serif;
   padding-bottom:100px;
@@ -218,26 +218,43 @@ main{
 .service{
   display:flex;
   align-items:center;
-  gap:12px;
+  gap:10px;
   text-align:left;
-  padding:17px 12px;
-  background:linear-gradient(135deg,#153764,#0c2040);
-  border:1px solid #2b5689;
-  border-radius:17px;
+  padding:12px 10px;
+  background:linear-gradient(135deg,#2a1c31,#19121f);
+  border:1px solid #62445f;
+  border-radius:15px;
   color:white;
-  min-height:92px;
-  box-shadow:0 8px 25px #0002;
+  min-height:78px;
+  box-shadow:0 8px 25px #0003;
 }
 
 .service .ico{
-  width:44px;
-  height:44px;
+  width:38px;
+  height:38px;
   display:grid;
   place-items:center;
-  border-radius:14px;
-  background:linear-gradient(145deg,#286ec0,#173c70);
-  font-size:21px;
+  border-radius:12px;
+  background:linear-gradient(145deg,#87466f,#4c3156);
+  font-size:19px;
   flex-shrink:0;
+}
+.service.coming-soon{
+  opacity:.82;
+  cursor:not-allowed;
+  border-style:dashed;
+}
+.coming-badge{
+  margin-left:auto;
+  flex-shrink:0;
+  padding:4px 6px;
+  border-radius:8px;
+  background:#47321f;
+  border:1px solid #a17a3c;
+  color:#f3cf7b;
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.4px;
 }
 
 .service strong{font-size:13px}
@@ -251,7 +268,7 @@ main{
 }
 
 .panel{
-  background:linear-gradient(145deg,#10284b,#0a1d39);
+  background:linear-gradient(145deg,#24192c,#17111e);
   border:1px solid var(--line);
   border-radius:18px;
   padding:14px;
@@ -299,9 +316,9 @@ main{
   left:0;
   right:0;
   z-index:5;
-  background:#071832ed;
+  background:#17101eeF;
   backdrop-filter:blur(16px);
-  border-top:1px solid #294875;
+  border-top:1px solid #49364d;
   display:flex;
   justify-content:center;
 }
@@ -336,7 +353,7 @@ main{
   width:55px;
   height:55px;
   border-radius:50%;
-  background:linear-gradient(145deg,#55dcff,#287cff);
+  background:linear-gradient(145deg,#d86a9f,#9b477d);
   color:white;
   box-shadow:0 8px 28px #0008;
   font-size:24px;
@@ -443,7 +460,7 @@ main{
   padding:12px;
   border:0;
   border-radius:11px;
-  background:#287cff;
+  background:#a94f83;
   color:white;
   text-decoration:none;
   font-weight:800;
@@ -516,7 +533,7 @@ main{
   width:100%;
   padding:15px;
   border-radius:13px;
-  background:linear-gradient(90deg,#287cff,#159fe4);
+  background:linear-gradient(90deg,#b64f87,#8f477e);
   color:white;
   font-weight:900;
   margin-top:15px;
@@ -1214,7 +1231,7 @@ main{
 
 <section class="actions">
   <button class="action" id="depositOpen">
-    <span class="ico">＋</span>Deposit
+    <span class="ico">＋</span>Add Funds
   </button>
   <button class="action" id="convertOpen">
     <span class="ico">⇄</span>Convert
@@ -1252,6 +1269,24 @@ main{
       <strong>Social Logs</strong>
       <small>Browse available listings</small>
     </span>
+  </button>
+
+  <button class="service coming-soon" type="button" disabled aria-label="Airtime and Data coming soon">
+    <span class="ico">📶</span>
+    <span>
+      <strong>Airtime &amp; Data</strong>
+      <small>Coming soon</small>
+    </span>
+    <span class="coming-badge">SOON</span>
+  </button>
+
+  <button class="service coming-soon" type="button" disabled aria-label="eSIM coming soon">
+    <span class="ico">🌐</span>
+    <span>
+      <strong>eSIM</strong>
+      <small>Coming soon</small>
+    </span>
+    <span class="coming-badge">SOON</span>
   </button>
 </section>
 
