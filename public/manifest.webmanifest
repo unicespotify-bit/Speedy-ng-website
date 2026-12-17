@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Speedy.ng",
+  "short_name": "Speedy",
+  "description": "Speedy.ng digital services",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#081a32",
+  "theme_color": "#081a32",
+  "icons": [
+    {
+      "src": "/icons/speedy-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
