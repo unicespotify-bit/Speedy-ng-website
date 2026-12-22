@@ -5065,19 +5065,36 @@ async function boosting(){
       chosen=services.find(x=>String(x.service??x.id)===String(id));
       if(!chosen)return;
       const min=Number(chosen.min||1),max=Number(chosen.max||999999999);
+      const desc=String(chosen.description||"");
+      const serviceText=String(chosen.name||"")+" "+String(chosen.type||"")+" "+desc;
+      const type=String(chosen.type||"").toLowerCase();
+      const subscription=type.includes("subscription")||/subscription/i.test(serviceText);
+      const needsComments=type.includes("comment")||/custom comments/i.test(serviceText);
+      const needsUsernames=/mention/i.test(serviceText);
+      const needsKeywords=type==="seo"||/\\bseo\\b/i.test(serviceText);
+      const needsCountry=/website traffic|web traffic/i.test(serviceText);
+      const extraField=(id,label,placeholder,required=true,multi=false)=>'<label class="boost-field" for="'+id+'">'+label+(required?' *':' (optional)')+'</label>'+(multi?'<textarea id="'+id+'" rows="4" placeholder="'+placeholder+'" style="width:100%;padding:14px;border:1px solid #654b67;border-radius:12px;background:#120e17;color:white;resize:vertical"></textarea>':'<input id="'+id+'" type="text" placeholder="'+placeholder+'">');
       $("boostOrderDetail").innerHTML=`
         <section class="boost-detail">
           <div class="boost-detail-head"><h4>${esc(serviceLabel(chosen))}</h4><button type="button" class="boost-detail-close" id="boostDetailClose" aria-label="Close">×</button></div>
-          <p style="color:#cbb8c9;font-size:12px;line-height:1.6">${esc(chosen.description||"Please check the link and quantity carefully before ordering.")}</p>
+          <p style="color:#cbb8c9;font-size:12px;line-height:1.6">${esc(desc||"Please check the link and quantity carefully before ordering.")}</p>
           <p style="font-size:11px;color:#e4a5c2">Minimum: ${min.toLocaleString()}　·　Maximum: ${max.toLocaleString()}${chosen.refill?"　·　Refill available":""}</p>
-          <label class="boost-field" for="boostLink">Public post or profile link</label><input id="boostLink" type="url" placeholder="Paste your public link (https://…)" autocomplete="url">
-          <label class="boost-field" for="boostQuantity">Quantity</label><input id="boostQuantity" type="number" min="${min}" max="${max}" step="1" placeholder="Enter quantity">
-          <div class="boost-price-box" id="boostPrice">Estimated total: —</div>
-          <div class="boost-warning"><strong>IMPORTANT: Please check your order details carefully before continuing. Once an order has been placed, it cannot be cancelled.</strong></div>
-          <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;color:#fff;font-size:12px"><input id="boostAgree" type="checkbox" style="width:auto;margin-top:3px"><span>I have checked my details and understand that this order cannot be cancelled.</span></label>
-          <button class="primary" id="boostPlace" disabled>Place order</button><div id="boostOrderResult"></div>
+          ${subscription?'<div class="boost-warning">This service requires subscription-specific order details that are not supported yet. Please choose another available service.</div>':`
+            <label class="boost-field" for="boostLink">Public post or profile link *</label><input id="boostLink" type="url" placeholder="Paste your public link (https://…)" autocomplete="url">
+            ${needsComments?extraField("boostComments","Comments (one per line)","Enter each comment on a new line",true,true):""}
+            ${needsUsernames?extraField("boostUsernames","Usernames to mention","Enter usernames, separated by commas"): ""}
+            ${needsKeywords?extraField("boostKeywords","Keywords","Enter the keywords for this order"): ""}
+            ${needsCountry?'<label class="boost-field" for="boostCountry">Target country *</label><select id="boostCountry" style="width:100%;padding:14px;border:1px solid #654b67;border-radius:12px;background:#120e17;color:white"><option value="">Choose country</option><option>Nigeria</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Other</option></select><label class="boost-field" for="boostDevice">Device *</label><select id="boostDevice" style="width:100%;padding:14px;border:1px solid #654b67;border-radius:12px;background:#120e17;color:white"><option value="">Choose device</option><option>Mobile</option><option>Desktop</option><option>Both</option></select>':""}
+            ${extraField("boostReferrer","Referrer (optional)","Enter referrer if required",false)}
+            <label class="boost-field" for="boostQuantity">Quantity *</label><input id="boostQuantity" type="number" min="${min}" max="${max}" step="1" placeholder="Enter quantity">
+            <div class="boost-price-box" id="boostPrice">Estimated total: —</div>
+            <div class="boost-warning"><strong>IMPORTANT: Please check your order details carefully before continuing. Once an order has been placed, it cannot be cancelled.</strong></div>
+            <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;color:#fff;font-size:12px"><input id="boostAgree" type="checkbox" style="width:auto;margin-top:3px"><span>I have checked my details and understand that this order cannot be cancelled.</span></label>
+            <button class="primary" id="boostPlace" disabled>Place order</button><div id="boostOrderResult"></div>
+          `}
         </section>`;
       $("boostDetailClose").onclick=()=>{$("boostOrderDetail").innerHTML="";chosen=null;};
+      if(subscription){$("boostOrderDetail").scrollIntoView({behavior:"smooth",block:"nearest"});return;}
       const qty=$("boostQuantity"),agree=$("boostAgree"),place=$("boostPlace");
       const update=()=>{
         const q=Number(qty.value),valid=Number.isSafeInteger(q)&&q>=min&&q<=max;
@@ -5089,9 +5106,11 @@ async function boosting(){
         const link=$("boostLink").value.trim(),q=Number(qty.value);
         if(!/^https:\/\//i.test(link)){ $("boostOrderResult").innerHTML='<div class="boost-warning">Please enter a valid public HTTPS link.</div>';return;}
         if(!agree.checked)return;
+        const extras={};
+        for(const [field,id] of [["comments","boostComments"],["usernames","boostUsernames"],["keywords","boostKeywords"],["country","boostCountry"],["device","boostDevice"],["referrer","boostReferrer"]]){const el=$(id);if(el&&el.value.trim())extras[field]=el.value.trim();}
         const orderKey=crypto.randomUUID();place.disabled=true;place.textContent="Placing order…";
         try{
-          const result=await api("/api/customer/social-boost/nitro/purchase","POST",{service:String(chosen.service??chosen.id),quantity:q,link,agreed:true,idempotency_key:orderKey},{"Idempotency-Key":orderKey});
+          const result=await api("/api/customer/social-boost/nitro/purchase","POST",{service:String(chosen.service??chosen.id),quantity:q,link,...extras,agreed:true,idempotency_key:orderKey},{"Idempotency-Key":orderKey});
           $("boostOrderResult").innerHTML='<div class="result">'+esc(result.message||"Order submitted.")+'<br>Order reference: '+esc(result.order?.id||result.order_id||"Pending review")+'<br>Status: '+esc(result.order?.status||result.status||"processing")+'</div>';
           place.textContent="Order submitted";
           if(result.order?.id){const refresh=document.createElement("button");refresh.className="secondary";refresh.textContent="Refresh order status";refresh.onclick=async()=>{try{const v=await api("/api/customer/social-boost/nitro/orders/"+encodeURIComponent(result.order.id)+"/refresh","POST",{});$("boostOrderResult").innerHTML='<div class="result">'+esc(v.message||"Status updated.")+'<br>Status: '+esc(v.order?.status||"processing")+'</div>';}catch(e){$("boostOrderResult").textContent=e.message;}};$("boostOrderResult").appendChild(refresh);}
