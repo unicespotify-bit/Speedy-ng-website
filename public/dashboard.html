@@ -1172,6 +1172,7 @@ main{
   </div>
 
   <div style="display:flex;align-items:center;gap:10px">
+    <button id="customerMenuBtn" type="button" aria-label="Open navigation menu" style="width:44px;height:44px;border-radius:12px;border:1px solid #49364d;background:#261b2d;color:white;font-size:24px">☰</button>
     <a
       class="telegram-top"
       id="telegramTop"
@@ -4962,6 +4963,33 @@ async function boosting(){
     };
   }catch(error){$("modalBody").innerHTML=`<div class="result danger">${esc(error.message)}</div>`;}
 }
+
+/* CUSTOMER NAVIGATION MENU */
+$("customerMenuBtn").onclick=()=>{
+  modal("Speedy Menu","Quick access to your account and services.",`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+      <button class="secondary" id="menuHome">⌂ Dashboard</button>
+      <button class="secondary" id="menuWallet">💳 Wallet & Balance</button>
+      <button class="secondary" id="menuDeposit">＋ Deposit Funds</button>
+      <button class="secondary" id="menuTransactions">⇄ Transactions</button>
+      <button class="secondary" id="menuNumbers">📱 Buy Numbers</button>
+      <button class="secondary" id="menuBoost">🚀 Social Boosting</button>
+      <button class="secondary" id="menuLogs">📁 Social Logs</button>
+      <button class="secondary" id="menuOrders">▤ Order History</button>
+      <button class="secondary" id="menuSupport">✉ Customer Support</button>
+      <button class="secondary" id="menuProfile">👤 Account / Profile</button>
+    </div>`);
+  $("menuHome").onclick=()=>{closeModal();showDashboard();window.scrollTo({top:0,behavior:"smooth"});};
+  $("menuWallet").onclick=()=>{closeModal();showDashboard();document.querySelector(".wallets").scrollIntoView({behavior:"smooth"});};
+  $("menuDeposit").onclick=()=>{closeModal();deposit();};
+  $("menuTransactions").onclick=()=>{closeModal();document.querySelector("#transactionList")?.scrollIntoView({behavior:"smooth"});};
+  $("menuNumbers").onclick=()=>{closeModal();showNumbers();};
+  $("menuBoost").onclick=()=>{closeModal();boosting();};
+  $("menuLogs").onclick=()=>{closeModal();showLogs();};
+  $("menuOrders").onclick=()=>{closeModal();showOrders();};
+  $("menuSupport").onclick=()=>{closeModal();support();};
+  $("menuProfile").onclick=()=>{closeModal();profile();};
+};
 
 /* DASHBOARD BUTTONS */
 
