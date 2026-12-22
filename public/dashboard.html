@@ -4918,20 +4918,49 @@ async function inspectLog(slug){
 
 /* SOCIAL BOOSTING */
 
-function boosting(){
-  modal(
-    "Social Boosting",
-    "Social Boosting is not connected to a live provider in the current API configuration.",
-    `
-      <div class="result">
-        <span class="pill">NOT CONFIGURED</span>
-        <p>No Social Boosting provider is currently configured.</p>
-        We will not display invented services or accept payment until a real provider is connected.
-        <br><br>
-        Your wallet will not be charged from this screen.
-      </div>
-    `
-  );
+async function boosting(){
+  modal("Social Boosting","Choose a real available service and review its requirements.",'<p class="muted">Loading live services…</p>');
+  try{
+    const data=await api("/api/customer/social-boost/nitro/services");
+    const services=data.services||[];
+    if(!services.length){$("modalBody").innerHTML='<div class="result">No Social Boosting services are currently available.</div>';return;}
+    window.nitroBoostServices=services;
+    $("modalBody").innerHTML=`
+      <div class="field"><label for="nitroPlatform">Platform / category</label><select id="nitroPlatform"><option value="">All platforms</option>${[...new Set(services.map(x=>x.platform||x.category||"Other"))].map(x=>`<option>${esc(x)}</option>`).join("")}</select></div>
+      <div class="field"><label for="nitroService">Service</label><select id="nitroService">${services.map((x,i)=>`<option value="${i}">${esc(x.name||("Service "+x.id))} — ${Number(x.rate_usd_per_1000).toFixed(4)} / 1,000</option>`).join("")}</select></div>
+      <div id="nitroServiceInfo" class="result" style="margin:12px 0"></div>
+      <div class="field"><label for="nitroLink">Public post / profile link</label><input id="nitroLink" type="url" placeholder="https://…" required></div>
+      <div class="field"><label for="nitroQuantity">Quantity</label><input id="nitroQuantity" type="number" min="1" step="1" required></div>
+      <div class="result" id="nitroPrice">Estimated total: —</div>
+      <div class="result danger" style="font-weight:800"><strong>IMPORTANT:</strong> Please check your order details carefully before continuing. Once an order has been placed, it cannot be cancelled.</div>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input id="nitroAgree" type="checkbox" style="width:auto;margin-top:3px"><strong>I have checked my details and understand that this order cannot be cancelled.</strong></label>
+      <button class="primary" id="nitroPlace" disabled>Place Order</button>
+      <div id="nitroOrderResult"></div>
+    `;
+    const platform=$("nitroPlatform"),select=$("nitroService"),quantity=$("nitroQuantity");
+    function selected(){return window.nitroBoostServices[Number(select.value)]}
+    function update(){
+      const x=selected(),q=Number(quantity.value);
+      $("nitroServiceInfo").innerHTML=`<strong>${esc(x.name||"Service")}</strong><br>${esc(x.description||"Follow the service requirements carefully.")}<br><small>Minimum: ${esc(String(x.min??"—"))} · Maximum: ${esc(String(x.max??"—"))}</small>`;
+      const valid=Number.isSafeInteger(q)&&q>=Number(x.min||1)&&q<=Number(x.max||Number.MAX_SAFE_INTEGER);
+      $("nitroPrice").textContent="Estimated total: "+(valid?"$"+(Number(x.rate_usd_per_1000)*q/1000).toFixed(2):"Enter a quantity within the service limits.");
+      $("nitroPlace").disabled=!($("nitroAgree").checked&&valid);
+    }
+    platform.onchange=()=>{const p=platform.value;select.innerHTML=services.map((x,i)=>({x,i})).filter(o=>!p||(o.x.platform||o.x.category||"Other")===p).map(o=>`<option value="${o.i}">${esc(o.x.name||("Service "+o.x.id))} — ${Number(o.x.rate_usd_per_1000).toFixed(4)} / 1,000</option>`).join("");update();};
+    select.onchange=update;quantity.oninput=update;$("nitroAgree").onchange=update;update();
+    $("nitroPlace").onclick=async()=>{
+      const button=$("nitroPlace"),x=selected(),q=Number(quantity.value),link=$("nitroLink").value.trim();
+      if(!/^https:\/\//i.test(link)){ $("nitroOrderResult").textContent="Enter a valid public HTTPS link.";return;}
+      const orderKey=crypto.randomUUID();button.disabled=true;button.textContent="Placing order…";
+      try{
+        const result=await api("/api/customer/social-boost/nitro/purchase","POST",{service:String(x.service??x.id),quantity:q,link,agreed:true,idempotency_key:orderKey},{"Idempotency-Key":orderKey});
+        $("nitroOrderResult").innerHTML=`<div class="result">${esc(result.message||"Order submitted.")}<br>Order reference: ${esc(result.order?.id||result.order_id||"Pending review")}<br>Status: ${esc(result.order?.status||result.status||"processing")}</div>`;
+        button.textContent="Order submitted";
+        if(result.order?.id){const refresh=document.createElement("button");refresh.className="secondary";refresh.textContent="Refresh order status";refresh.onclick=async()=>{try{const v=await api("/api/customer/social-boost/nitro/orders/"+encodeURIComponent(result.order.id)+"/refresh","POST",{});$("nitroOrderResult").innerHTML=`<div class="result">${esc(v.message||"Status updated.")}<br>Status: ${esc(v.order?.status||"processing")}</div>`;}catch(e){$("nitroOrderResult").textContent=e.message;}};$("nitroOrderResult").appendChild(refresh);}
+        await refreshAll();
+      }catch(e){$("nitroOrderResult").textContent=e.message;button.disabled=false;button.textContent="Place Order";}
+    };
+  }catch(error){$("modalBody").innerHTML=`<div class="result danger">${esc(error.message)}</div>`;}
 }
 
 /* DASHBOARD BUTTONS */
